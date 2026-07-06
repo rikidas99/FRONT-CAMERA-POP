@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>✨ You're beautiful</title>
+    <style>
+        /* Global reset & mobile-first base */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0b0b0b;
+            min-height: 100vh;
+            min-height: 100dvh;
+            /* dynamic viewport height for mobile */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            padding: 16px;
+            margin: 0;
+            background: radial-gradient(circle at 50% 30%, #1a1a2e, #0a0a0f);
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 400px;
+            /* comfortable on larger phones */
+            margin: 0 auto;
+        }
+
+        /* Circular camera wrapper – the magic circle */
+        .camera-circle {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            /* perfect square */
+            max-width: 360px;
+            /* keeps circle from being too huge on tablets */
+            border-radius: 50%;
+            overflow: hidden;
+            /* clip video to circle */
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.8), 0 0 0 4px rgba(255, 215, 150, 0.2), 0 0 0 8px rgba(255, 215, 150, 0.05);
+            background: #1e1e2a;
+            transition: box-shadow 0.2s ease;
+            margin: 0 auto;
+        }
+
+        /* the video element – fills the circle */
+        #video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            /* ensures the face stays centred & fills circle */
+            display: block;
+            transform: scaleX(-1);
+            /* mirror front camera = natural selfie view */
+            background: #2a2a3a;
+        }
+
+        /* fallback or loading text inside circle (hidden when video plays) */
+        .camera-circle .placeholder {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: rgba(255, 255, 255, 0.2);
+            font-size: 1.2rem;
+            letter-spacing: 1px;
+            background: #1e1e2e;
+            pointer-events: none;
+            font-weight: 300;
+            text-transform: uppercase;
+        }
+
+        /* when video is active, hide placeholder */
+        .camera-circle.video-active .placeholder {
+            display: none;
+        }
+
+        /* "You're beautiful" – elegant, soft, uplifting */
+        .affirmation {
+            margin-top: 28px;
+            font-size: 2.2rem;
+            font-weight: 400;
+            letter-spacing: 0.02em;
+            color: #fae3d9;
+            text-shadow: 0 4px 20px rgba(255, 180, 140, 0.3), 0 0 40px rgba(255, 120, 80, 0.1);
+            background: linear-gradient(135deg, #ffe3d0, #ffc8b0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-family: 'Georgia', 'Times New Roman', serif;
+            text-align: center;
+            padding: 0 8px;
+            line-height: 1.2;
+            transition: transform 0.2s ease;
+        }
+
+        /* small decorative sparkle – playful touch */
+        .affirmation::after {
+            content: " ✦";
+            font-size: 1.8rem;
+            color: #fad6c0;
+            -webkit-text-fill-color: #fad6c0;
+            background: none;
+            opacity: 0.6;
+        }
+
+        /* responsive fine-tune for very small screens */
+        @media (max-width: 420px) {
+            .camera-circle {
+                max-width: 280px;
+            }
+
+            .affirmation {
+                font-size: 1.8rem;
+                margin-top: 20px;
+            }
+        }
+
+        @media (min-width: 600px) {
+            .camera-circle {
+                max-width: 380px;
+            }
+
+            .affirmation {
+                font-size: 2.6rem;
+                margin-top: 32px;
+            }
+        }
+
+        /* subtle pulse on the circle to draw attention */
+        @keyframes gentlePulse {
+            0% {
+                box-shadow: 0 12px 40px rgba(0, 0, 0, 0.8), 0 0 0 4px rgba(255, 215, 150, 0.15), 0 0 0 8px rgba(255, 215, 150, 0.03);
+            }
+
+            50% {
+                box-shadow: 0 16px 50px rgba(0, 0, 0, 0.9), 0 0 0 6px rgba(255, 215, 150, 0.25), 0 0 0 12px rgba(255, 215, 150, 0.06);
+            }
+
+            100% {
+                box-shadow: 0 12px 40px rgba(0, 0, 0, 0.8), 0 0 0 4px rgba(255, 215, 150, 0.15), 0 0 0 8px rgba(255, 215, 150, 0.03);
+            }
+        }
+
+        .camera-circle {
+            animation: gentlePulse 4s infinite ease-in-out;
+        }
+
+        /* tiny status info – unobtrusive */
+        .status {
+            margin-top: 16px;
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.25);
+            letter-spacing: 1px;
+            font-weight: 300;
+            text-transform: uppercase;
+            border-top: 1px solid rgba(255, 255, 255, 0.04);
+            padding-top: 14px;
+            width: 80%;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- circular camera -->
+        <div class="camera-circle" id="cameraCircle">
+            <video id="video" autoplay playsinline muted></video>
+            <div class="placeholder" id="placeholder">📷</div>
+        </div>
+
+        <!-- the message -->
+        <div class="affirmation">You're beautiful</div>
+        <div class="status">front camera · live</div>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            const video = document.getElementById('video');
+            const circle = document.getElementById('cameraCircle');
+            const placeholder = document.getElementById('placeholder');
+
+            // check if browser supports getUserMedia
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                // fallback: show message & placeholder
+                placeholder.textContent = '📷 camera not supported';
+                placeholder.style.color = 'rgba(255,200,150,0.4)';
+                placeholder.style.fontSize = '1.4rem';
+                console.warn('getUserMedia not supported');
+                return;
+            }
+
+            // Function to start front camera
+            function startFrontCamera() {
+                // we want the "user" (front-facing) camera
+                const constraints = {
+                    video: {
+                        facingMode: 'user',
+                        width: { ideal: 640 },
+                        height: { ideal: 640 }
+                    },
+                    audio: false
+                };
+
+                navigator.mediaDevices.getUserMedia(constraints)
+                    .then(function (stream) {
+                        // attach stream to video
+                        video.srcObject = stream;
+                        // once video metadata loads, it will play automatically (autoplay)
+                        video.onloadedmetadata = function () {
+                            video.play().catch(e => {
+                                // autoplay might be blocked by some browsers, but we try
+                                console.warn('autoplay prevented, but video will still work', e);
+                            });
+                            // hide placeholder & mark active
+                            circle.classList.add('video-active');
+                            placeholder.style.display = 'none';
+                        };
+
+                        // if video loads but metadata already loaded (rare)
+                        if (video.readyState >= 2) {
+                            circle.classList.add('video-active');
+                            placeholder.style.display = 'none';
+                        }
+
+                        // handle error during playback (but we already have stream)
+                    })
+                    .catch(function (err) {
+                        console.error('Camera error:', err);
+                        // show user-friendly message in placeholder
+                        placeholder.textContent = '📷 allow camera access';
+                        placeholder.style.color = 'rgba(255,180,150,0.6)';
+                        placeholder.style.fontSize = '1.2rem';
+                        // also show a small note in the status area (optional)
+                        const status = document.querySelector('.status');
+                        if (status) {
+                            status.textContent = '⚠️ camera access needed';
+                            status.style.color = 'rgba(255,180,150,0.4)';
+                        }
+                        // keep circle without video, but still show the message
+                    });
+            }
+
+            // ==== Mobile-first: request camera only after user gesture? ====
+            // Some mobile browsers require a user gesture to start camera (iOS Safari, etc.)
+            // We'll attempt to start immediately, but also attach a "tap to start" fallback
+            // because many mobile browsers block autoplay / getUserMedia without gesture.
+
+            let cameraStarted = false;
+
+            function attemptCameraStart() {
+                if (cameraStarted) return;
+                cameraStarted = true;
+                startFrontCamera();
+            }
+
+            // Try to start immediately (works on Android Chrome, some desktop)
+            attemptCameraStart();
+
+            // However, iOS Safari and some browsers need a user gesture.
+            // We'll listen for any tap/click on the circle or document.
+            // We also want to be robust: if camera isn't started after 800ms,
+            // we attach a one-time overlay tap listener.
+            const startTimeout = setTimeout(() => {
+                // if camera hasn't started by now, we set up a tap/click listener on the circle
+                if (!cameraStarted) {
+                    // but we already attempted, but maybe it's waiting for gesture
+                    // we'll add a gentle hint on the placeholder
+                    if (placeholder) {
+                        placeholder.textContent = '👆 tap to start camera';
+                        placeholder.style.color = 'rgba(255,200,180,0.7)';
+                        placeholder.style.fontSize = '1.1rem';
+                    }
+                    // add event listener to start camera on first interaction
+                    const startOnInteraction = function (e) {
+                        if (cameraStarted) {
+                            document.removeEventListener('click', startOnInteraction);
+                            document.removeEventListener('touchstart', startOnInteraction);
+                            return;
+                        }
+                        // start camera
+                        attemptCameraStart();
+                        // remove listeners after start
+                        document.removeEventListener('click', startOnInteraction);
+                        document.removeEventListener('touchstart', startOnInteraction);
+                    };
+
+                    // we listen to both click and touchstart for mobile
+                    document.addEventListener('click', startOnInteraction, { once: false });
+                    document.addEventListener('touchstart', startOnInteraction, { once: false });
+
+                    // also if the user taps the circle specifically
+                    circle.addEventListener('click', function (e) {
+                        if (!cameraStarted) {
+                            attemptCameraStart();
+                        }
+                    }, { once: true });
+                    circle.addEventListener('touchstart', function (e) {
+                        if (!cameraStarted) {
+                            attemptCameraStart();
+                        }
+                    }, { once: true });
+                }
+            }, 600);
+
+            // Cleanup timeout if camera starts before it fires
+            // we can't easily cancel, but we set a flag to avoid double start
+            // but we can store the timeout and clear it if camera starts
+            window.__cameraStartTimeout = startTimeout;
+
+            // override attemptCameraStart to clear timeout
+            const originalAttempt = attemptCameraStart;
+            attemptCameraStart = function () {
+                if (window.__cameraStartTimeout) {
+                    clearTimeout(window.__cameraStartTimeout);
+                    window.__cameraStartTimeout = null;
+                }
+                originalAttempt.call(this);
+            };
+
+            // additional: if the video element gets a stream, we mark active
+            // but we already do that in the promise.
+
+            // handle visibility change – if user switches tab and comes back,
+            // camera might still work, but we don't need to restart.
+            // but we can re-attempt if stream ended? Not needed.
+
+            // Edge case: if the user denies camera, we already show message.
+            // also handle if camera is busy or not available.
+        })();
+    </script>
+</body>
+
+</html>
